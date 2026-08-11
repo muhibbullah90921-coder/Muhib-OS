@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Muhibbullah H — The Operating System Behind Scalable Execution</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        background: '#09090b',
+                        foreground: '#fafafa',
+                        card: { DEFAULT: '#121216', foreground: '#fafafa' },
+                        primary: { DEFAULT: '#3b82f6', foreground: '#ffffff' },
+                        secondary: { DEFAULT: '#8b5cf6', foreground: '#ffffff' },
+                        muted: { DEFAULT: '#27272a', foreground: '#a1a1aa' },
+                        border: '#27272a',
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Custom Styles for Glassmorphism & Animations -->
+    <style>
+        body {
+            background-color: #09090b;
+            color: #fafafa;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            overflow-x: hidden;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #09090b; }
+        ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+
+        .glass-panel {
+            background: rgba(18, 18, 22, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glass-panel-hover {
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .glass-panel-hover:hover {
+            background: rgba(24, 24, 32, 0.85);
+            border-color: rgba(59, 130, 246, 0.3);
+            box-shadow: 0 10px 30px -10px rgba(59, 130, 246, 0.15);
+        }
+    </style>
+</head>
+<body class="bg-background text-foreground antialiased selection:bg-blue-500/30 selection:text-blue-200">
+
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background text-foreground transition-opacity duration-700">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(59,130,246,0.08)_0,transparent_70%)]"></div>
+        <div class="relative z-10 flex flex-col items-center max-w-md w-full px-6">
+            <div class="flex items-center gap-3 mb-8">
+                <div class="w-12 h-12 rounded-xl bg-blue-600/10 border border-blue-500/30 flex items-center justify-center text-blue-400">
+                    <i data-lucide="cpu" class="w-6 h-6 animate-pulse"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight">MUHIBBULLAH OS</h1>
+                    <p class="text-xs text-zinc-400 font-mono">v4.2.0-prod</p>
+                </div>
+            </div>
+            <div class="w-full bg-zinc-900 border border-zinc-800 rounded-lg p-4 mb-6 font-mono text-xs shadow-2xl">
+                <div class="flex items-center gap-2 text-zinc-500 mb-2 pb-2 border-b border-zinc-800">
+                    <i data-lucide="terminal" class="w-3.5 h-3.5"></i>
+                    <span>boot_sequence.sh</span>
+                </div>
+                <div id="boot-text" class="text-blue-400 h-6 flex items-center">Initializing Kernel...</div>
+            </div>
+            <div class="w-full flex items-center justify-between text-xs font-mono text-zinc-400 mb-2">
+                <span>PROGRESS</span>
+                <span id="boot-progress">0%</span>
+            </div>
+            <div class="w-full h-1.5 bg-zinc-900 rounded-full overflow-hidden border border-zinc-800">
+                <div id="boot-bar" class="h-full bg-gradient-to-r from-blue-500 to-purple-500 w-0 transition-all duration-100"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div id="main-content" class="min-h-screen bg-background text-foreground flex flex-col opacity-0 transition-opacity duration-700">
+        
+        <!-- Navigation Bar -->
+        <header class="fixed top-0 left-0 right-0 z-40 bg-background/80 backdrop-blur-md border-b border-zinc-800/80 py-3">
+            <div class="max-w-7xl mx-auto px-6 flex items-center justify-between">
+                <a href="#" class="flex items-center gap-2.5 group">
+                    <div class="w-8 h-8 rounded-lg bg-blue-600/10 border border-blue-500/30 flex items-center justify-center text-blue-400">
+                        <i data-lucide="terminal" class="w-4 h-4"></i>
+                    </div>
+                    <span class="font-bold tracking-tight text-sm">MUHIBBULLAH OS</span>
+                </a>
+                <nav class="hidden md:flex items-center gap-8 text-sm text-zinc-400 font-medium">
+                    <a href="#journey" class="hover:text-foreground transition-colors">Journey</a>
+                    <a href="#system" class="hover:text-foreground transition-colors">OS Architecture</a>
+                    <a href="#case-studies" class="hover:text-foreground transition-colors">Case Studies</a>
+                    <a href="#proof" class="hover:text-foreground transition-colors">Proof of Work</a>
+                    <a href="#ai-lab" class="hover:text-foreground transition-colors">AI Lab</a>
+                    <a href="#founder-mode" class="hover:text-foreground transition-colors text-blue-400">Founder Mode</a>
+                </nav>
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleCommandPalette()" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-zinc-900 border border-zinc-800 text-xs text-zinc-400 hover:text-foreground transition-all font-mono">
+                        <i data-lucide="command" class="w-3.5 h-3.5"></i>
+                        <span>Search / Cmd+K</span>
+                    </button>
+                    <a href="#contact" class="flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium transition-all shadow-lg shadow-blue-500/20">
+                        <span>Initialize Contact</span>
+                        <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Hero Section -->
+        <section class="relative min-h-screen pt-32 pb-20 flex items-center justify-center overflow-hidden">
+            <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-blue-600/10 rounded-full blur-[120px] pointer-events-none"></div>
+            <div class="relative z-10 max-w-5xl mx-auto px-6 text-center">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-xs font-mono text-blue-400 mb-8 shadow-inner">
+                    <span class="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></span>
+                    <span>MUHIBBULLAH H • 4+ YEARS EXPERIENCE IN SCALE OPERATIONS</span>
+                </div>
+                <h1 class="text-5xl sm:text-7xl lg:text-8xl font-bold tracking-tight mb-8 leading-[1.05]">
+                    I Build Systems <br />
+                    <span class="bg-gradient-to-r from-blue-400 via-indigo-300 to-purple-400 bg-clip-text text-transparent">That Scale.</span>
+                </h1>
+                <p class="text-lg sm:text-xl text-zinc-400 max-w-2xl mx-auto mb-12 font-normal leading-relaxed">
+                    I transform operational chaos into repeatable systems through execution, AI, and structured thinking.
+                </p>
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-20">
+                    <a href="#journey" class="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-medium text-sm transition-all shadow-xl shadow-blue-500/20">
+                        <span>Explore Journey</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+                    <a href="#case-studies" class="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 font-medium text-sm transition-all">
+                        <i data-lucide="layers" class="w-4 h-4 text-zinc-400"></i>
+                        <span>View Case Studies</span>
+                    </a>
+                </div>
+
+                <!-- Animated Metrics Bar -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 p-6 rounded-2xl glass-panel border border-zinc-800/80">
+                    <div class="text-center p-3">
+                        <div class="text-3xl sm:text-4xl font-bold tracking-tight text-blue-400 mb-1 font-mono">160K+</div>
+                        <div class="text-xs text-zinc-400 font-medium">Learners Supported</div>
+                    </div>
+                    <div class="text-center p-3">
+                        <div class="text-3xl sm:text-4xl font-bold tracking-tight text-indigo-400 mb-1 font-mono">23K+</div>
+                        <div class="text-xs text-zinc-400 font-medium">Students Delivered</div>
+                    </div>
+                    <div class="text-center p-3">
+                        <div class="text-3xl sm:text-4xl font-bold tracking-tight text-purple-400 mb-1 font-mono">90%</div>
+                        <div class="text-xs text-zinc-400 font-medium">Program Completion</div>
+                    </div>
+                    <div class="text-center p-3">
+                        <div class="text-3xl sm:text-4xl font-bold tracking-tight text-emerald-400 mb-1 font-mono">60–90</div>
+                        <div class="text-xs text-zinc-400 font-medium">Trainers Coordinated</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Journey Section -->
+        <section id="journey" class="py-28 max-w-4xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-xs font-mono text-blue-400 uppercase tracking-widest mb-3">CAREER STORY</h2>
+                <h3 class="text-3xl sm:text-5xl font-bold tracking-tight">I kept solving bigger problems.</h3>
+            </div>
+            <div class="relative border-l border-zinc-800 ml-4 sm:ml-8 pl-6 sm:pl-10 space-y-8">
+                <div class="relative group">
+                    <div class="absolute -left-[31px] sm:-left-[47px] top-1.5 w-4 h-4 rounded-full bg-zinc-900 border-2 border-blue-500"></div>
+                    <div class="p-6 rounded-2xl glass-panel border border-zinc-800/80">
+                        <span class="text-xs font-mono text-blue-400">Foundation & Metrics</span>
+                        <h4 class="text-xl font-bold tracking-tight mt-1 mb-2">Business Analyst</h4>
+                        <p class="text-sm text-zinc-400 leading-relaxed">Built data foundations and structured reporting frameworks to unearth operational bottlenecks.</p>
+                    </div>
+                </div>
+                <div class="relative group">
+                    <div class="absolute -left-[31px] sm:-left-[47px] top-1.5 w-4 h-4 rounded-full bg-zinc-900 border-2 border-blue-500"></div>
+                    <div class="p-6 rounded-2xl glass-panel border border-zinc-800/80">
+                        <span class="text-xs font-mono text-blue-400">Process Design & Execution</span>
+                        <h4 class="text-xl font-bold tracking-tight mt-1 mb-2">Operations Associate</h4>
+                        <p class="text-sm text-zinc-400 leading-relaxed">Standardized recurring workflows and designed repeatable SOPs for high-volume programs.</p>
+                    </div>
+                </div>
+                <div class="relative group">
+                    <div class="absolute -left-[31px] sm:-left-[47px] top-1.5 w-4 h-4 rounded-full bg-zinc-900 border-2 border-blue-500"></div>
+                    <div class="p-6 rounded-2xl glass-panel border border-zinc-800/80">
+                        <span class="text-xs font-mono text-blue-400">Scaling & Cross-Functional Leadership</span>
+                        <h4 class="text-xl font-bold tracking-tight mt-1 mb-2">Program Lead</h4>
+                        <p class="text-sm text-zinc-400 leading-relaxed">Led complex multi-semester initiatives supporting thousands of participants with 90%+ retention.</p>
+                    </div>
+                </div>
+                <div class="relative group">
+                    <div class="absolute -left-[31px] sm:-left-[47px] top-1.5 w-4 h-4 rounded-full bg-zinc-900 border-2 border-blue-500"></div>
+                    <div class="p-6 rounded-2xl glass-panel border border-zinc-800/80">
+                        <span class="text-xs font-mono text-blue-400">AI Workflow Integration</span>
+                        <h4 class="text-xl font-bold tracking-tight mt-1 mb-2">Leveraging AI Daily</h4>
+                        <p class="text-sm text-zinc-400 leading-relaxed">Integrated LLMs and automated AI agents into core operations for research, summarization, and decision support.</p>
+                    </div>
+                </div>
+                <div class="relative group">
+                    <div class="absolute -left-[31px] sm:-left-[47px] top-1.5 w-4 h-4 rounded-full bg-zinc-900 border-2 border-blue-500"></div>
+                    <div class="p-6 rounded-2xl glass-panel border border-zinc-800/80">
+                        <span class="text-xs font-mono text-blue-400">Founder Office & Core Operations</span>
+                        <h4 class="text-xl font-bold tracking-tight mt-1 mb-2">Now Looking To Build Startups</h4>
+                        <p class="text-sm text-zinc-400 leading-relaxed">Ready to deploy systems thinking and rigorous execution inside high-growth early-stage startups.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- OS Architecture Section -->
+        <section id="system" class="py-28 max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-xs font-mono text-blue-400 uppercase tracking-widest mb-3">CORE OPERATING SYSTEM</h2>
+                <h3 class="text-3xl sm:text-5xl font-bold tracking-tight mb-4">How Muhibbullah OS Operates</h3>
+                <p class="text-zinc-400 max-w-xl mx-auto text-sm">A predictable, systematic methodology for turning chaos into deterministic execution.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-4xl mx-auto">
+                <div class="p-5 rounded-xl glass-panel border border-zinc-800"><h4 class="font-bold text-sm mb-1 text-foreground">01. Observe</h4><p class="text-xs text-zinc-400">Identify operational friction and choke points.</p></div>
+                <div class="p-5 rounded-xl glass-panel border border-zinc-800"><h4 class="font-bold text-sm mb-1 text-foreground">02. Understand</h4><p class="text-xs text-zinc-400">Deep-dive into root causes.</p></div>
+                <div class="p-5 rounded-xl glass-panel border border-zinc-800"><h4 class="font-bold text-sm mb-1 text-foreground">03. Break Down</h4><p class="text-xs text-zinc-400">Deconstruct processes into atomic units.</p></div>
+                <div class="p-5 rounded-xl glass-panel border border-zinc-800"><h4 class="font-bold text-sm mb-1 text-foreground">04. Prioritize</h4><p class="text-xs text-zinc-400">High-impact / low-effort filtering.</p></div>
+                <div class="p-5 rounded-xl glass-panel border border-zinc-800"><h4 class="font-bold text-sm mb-1 text-foreground">05. Design</h4><p class="text-xs text-zinc-400">Architect clean SOPs and workflows.</p></div>
+                <div class="p-5 rounded-xl glass-panel border border-zinc-800"><h4 class="font-bold text-sm mb-1 text-foreground">06. Automate</h4><p class="text-xs text-zinc-400">Integrate AI workflows to remove toil.</p></div>
+            </div>
+        </section>
+
+        <!-- Case Studies -->
+        <section id="case-studies" class="py-28 max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-xs font-mono text-blue-400 uppercase tracking-widest mb-3">PRODUCT CASE STUDIES</h2>
+                <h3 class="text-3xl sm:text-5xl font-bold tracking-tight mb-4">Execution in Production</h3>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                <div class="p-8 rounded-2xl glass-panel border border-zinc-800">
+                    <span class="px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/30 text-xs font-mono text-blue-400">FLAGSHIP PROJECT</span>
+                    <h4 class="text-2xl font-bold tracking-tight mt-4 mb-3">College Upskilling Initiative</h4>
+                    <p class="text-sm text-zinc-400 mb-6 leading-relaxed">Delivered a two-semester upskilling initiative across partner colleges maintaining a 90% completion rate across 23,000+ students.</p>
+                    <div class="flex items-center gap-6 pt-6 border-t border-zinc-800 text-xs font-mono text-zinc-400">
+                        <div>23k+ Students</div>
+                        <div>60-90 Trainers</div>
+                        <div class="text-emerald-400 font-bold">90% Completion</div>
+                    </div>
+                </div>
+                <div class="p-8 rounded-2xl glass-panel border border-zinc-800">
+                    <span class="px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/30 text-xs font-mono text-purple-400">ENTERPRISE SCALE</span>
+                    <h4 class="text-2xl font-bold tracking-tight mt-4 mb-3">Scaling Support Operations</h4>
+                    <p class="text-sm text-zinc-400 mb-6 leading-relaxed">Architected support workflows, escalation matrices, and SOP design supporting over 160,000+ active learners seamlessly.</p>
+                    <div class="flex items-center gap-6 pt-6 border-t border-zinc-800 text-xs font-mono text-zinc-400">
+                        <div>160k+ Learners</div>
+                        <div>SOP Architecture</div>
+                        <div class="text-purple-400 font-bold">Zero Downtime</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Proof of Work -->
+        <section id="proof" class="py-28 max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-xs font-mono text-blue-400 uppercase tracking-widest mb-3">ARTIFACT REPOSITORY</h2>
+                <h3 class="text-3xl sm:text-5xl font-bold tracking-tight mb-4">Proof of Work</h3>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+                <div class="p-6 rounded-2xl glass-panel border border-zinc-800"><h4 class="font-bold text-base mb-2">Standard Operating Procedures</h4><p class="text-xs text-zinc-400">Rigorous documentation covering end-to-end program execution.</p></div>
+                <div class="p-6 rounded-2xl glass-panel border border-zinc-800"><h4 class="font-bold text-base mb-2">Live Operations Dashboards</h4><p class="text-xs text-zinc-400">Real-time visibility metrics tracking engagement and completion.</p></div>
+                <div class="p-6 rounded-2xl glass-panel border border-zinc-800"><h4 class="font-bold text-base mb-2">Escalation Decision Trees</h4><p class="text-xs text-zinc-400">Deterministic decision frameworks ensuring rapid crisis resolution.</p></div>
+            </div>
+        </section>
+
+        <!-- Founder Mode -->
+        <section id="founder-mode" class="py-28 max-w-5xl mx-auto px-6">
+            <div class="p-8 sm:p-12 rounded-3xl glass-panel border border-blue-500/30 bg-gradient-to-b from-blue-950/20 to-transparent">
+                <h3 class="text-3xl sm:text-4xl font-bold tracking-tight mb-4">"What would I do if I joined your startup tomorrow?"</h3>
+                <p class="text-zinc-400 text-sm max-w-2xl mb-10 leading-relaxed">A structured 4-week execution blueprint designed to achieve immediate operational clarity.</p>
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                    <div class="p-5 rounded-2xl bg-zinc-900/80 border border-zinc-800"><span class="text-xs font-mono text-blue-400 mb-2 block">WEEK 01</span><h4 class="font-bold text-base mb-1">Observe</h4><p class="text-xs text-zinc-400">Audit existing workflows.</p></div>
+                    <div class="p-5 rounded-2xl bg-zinc-900/80 border border-zinc-800"><span class="text-xs font-mono text-indigo-400 mb-2 block">WEEK 02</span><h4 class="font-bold text-base mb-1">Map Systems</h4><p class="text-xs text-zinc-400">Document processes & baselines.</p></div>
+                    <div class="p-5 rounded-2xl bg-zinc-900/80 border border-zinc-800"><span class="text-xs font-mono text-purple-400 mb-2 block">WEEK 03</span><h4 class="font-bold text-base mb-1">Improve</h4><p class="text-xs text-zinc-400">Eliminate redundant steps.</p></div>
+                    <div class="p-5 rounded-2xl bg-zinc-900/80 border border-zinc-800"><span class="text-xs font-mono text-emerald-400 mb-2 block">WEEK 04</span><h4 class="font-bold text-base mb-1">Automate</h4><p class="text-xs text-zinc-400">Deploy AI workflows.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="py-28 max-w-4xl mx-auto px-6 text-center">
+            <div class="p-10 sm:p-16 rounded-3xl glass-panel border border-zinc-800 bg-gradient-to-b from-blue-950/10 to-transparent">
+                <h2 class="text-xs font-mono text-blue-400 uppercase tracking-widest mb-3">INITIALIZE CONNECTION</h2>
+                <h3 class="text-3xl sm:text-5xl font-bold tracking-tight mb-4">Let's Build Scalable Systems</h3>
+                <p class="text-zinc-400 text-sm max-w-lg mx-auto mb-10 leading-relaxed">Looking for foundational operations leadership or Founder's Office support? Let's talk.</p>
+                <div class="flex items-center justify-center gap-4">
+                    <a href="mailto:muhibbullah@os.com" class="px-8 py-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-medium text-sm transition-all shadow-xl shadow-blue-500/20">Send Direct Message</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="py-12 border-t border-zinc-800/80 text-center text-xs text-zinc-500 font-mono">
+            <div class="max-w-7xl mx-auto px-6">MUHIBBULLAH OS • THE OPERATING SYSTEM BEHIND SCALABLE EXECUTION</div>
+        </footer>
+    </div>
+
+    <!-- Simple Command Palette Modal -->
+    <div id="command-palette" class="fixed inset-0 z-50 flex items-start justify-center pt-28 p-4 bg-black/80 backdrop-blur-md hidden">
+        <div class="w-full max-w-lg bg-zinc-950 border border-zinc-800 rounded-2xl p-4 shadow-2xl">
+            <div class="flex items-center justify-between px-3 py-2 border-b border-zinc-800 text-xs font-mono text-zinc-400 mb-2">
+                <span>MUHIBBULLAH_OS_COMMAND_PALETTE</span>
+                <button onclick="toggleCommandPalette()" class="hover:text-white">✕</button>
+            </div>
+            <div class="space-y-1">
+                <a href="#journey" onclick="toggleCommandPalette()" class="block p-3 rounded-xl hover:bg-zinc-900 text-sm text-zinc-300">View Career Journey</a>
+                <a href="#case-studies" onclick="toggleCommandPalette()" class="block p-3 rounded-xl hover:bg-zinc-900 text-sm text-zinc-300">Open Product Case Studies</a>
+                <a href="#founder-mode" onclick="toggleCommandPalette()" class="block p-3 rounded-xl hover:bg-zinc-900 text-sm text-zinc-300">Founder Mode 4-Week Plan</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Boot Simulation
+        let progress = 0;
+        const bootBar = document.getElementById('boot-bar');
+        const bootProgress = document.getElementById('boot-progress');
+        const bootText = document.getElementById('boot-text');
+        const loadingScreen = document.getElementById('loading-screen');
+        const mainContent = document.getElementById('main-content');
+
+        const bootSteps = [
+            "Initializing Kernel...",
+            "Loading Operational Protocols...",
+            "Calibrating AI Workflows...",
+            "Compiling Execution Matrix...",
+            "System Ready."
+        ];
+
+        const interval = setInterval(() => {
+            progress += 5;
+            bootBar.style.width = progress + '%';
+            bootProgress.innerText = progress + '%';
+            
+            if (progress === 25) bootText.innerText = bootSteps[1];
+            if (progress === 50) bootText.innerText = bootSteps[2];
+            if (progress === 75) bootText.innerText = bootSteps[3];
+            if (progress === 100) {
+                bootText.innerText = bootSteps[4];
+                clearInterval(interval);
+                setTimeout(() => {
+                    loadingScreen.style.opacity = '0';
+                    setTimeout(() => {
+                        loadingScreen.style.display = 'none';
+                        mainContent.classList.remove('opacity-0');
+                    }, 500);
+                }, 400);
+            }
+        }, 40);
+
+        // Command Palette Toggle
+        function toggleCommandPalette() {
+            const cp = document.getElementById('command-palette');
+            cp.classList.toggle('hidden');
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+                e.preventDefault();
+                toggleCommandPalette();
+            }
+            if (e.key === 'Escape') {
+                document.getElementById('command-palette').classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
